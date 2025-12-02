@@ -1,0 +1,28 @@
+services:
+  web:
+    container_name: apartment-visitor-web
+    build: .
+    ports:
+      - "8891:80"     # HTTP externo -> interno
+      - "4462:443"    # HTTPS externo -> interno
+    volumes:
+      - ./:/var/www/html
+      - ./certs:/etc/ssl/certs
+    depends_on:
+      - db
+
+  db:
+    container_name: apartment-visitor-db
+    image: mysql:5.6
+    restart: always
+    environment:
+      MYSQL_DATABASE: apartment-visitor-nb
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3313:3306"   # Sin conflicto
+    volumes:
+      - apartment-visitor-nb:/var/lib/mysql
+      - "./DATABASE FILE:/docker-entrypoint-initdb.d"
+
+volumes:
+  apartment-visitor-nb:
